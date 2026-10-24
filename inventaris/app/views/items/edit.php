@@ -1,60 +1,105 @@
 <?php
 declare(strict_types=1);
+
+if (
+    !isset($item) ||
+    !is_array($item) ||
+    !isset($item['id']) ||
+    (int) $item['id'] < 1
+) {
+    http_response_code(404);
+    require ROOT_PATH . '/app/views/layouts/header.php';
+    echo '<section class="panel"><h1>Barang tidak ditemukan</h1>';
+    echo '<p>Data barang tidak tersedia atau ID tidak valid.</p>';
+    echo '<a class="button" href="' . e(url('items')) . '">Kembali ke daftar barang</a>';
+    echo '</section>';
+    require ROOT_PATH . '/app/views/layouts/footer.php';
+    return;
+}
+
+$categories = is_array($categories ?? null) ? $categories : [];
+$itemId = (int) $item['id'];
+$csrfToken = $_SESSION['csrf_token'] ?? null;
+
+$pageTitle = 'Edit Barang';
+
 require ROOT_PATH . '/app/views/layouts/header.php';
 ?>
 
 <div class="page-heading">
     <div>
         <h1>Edit Barang</h1>
-        <p>Perbarui informasi barang.</p>
+        <p>Perbarui informasi barang yang tersimpan di inventaris.</p>
     </div>
-    <a href="<?= e(url('items')) ?>">← Kembali</a>
+
+    <a class="button" href="<?= e(url('items')) ?>">
+        &larr; Kembali
+    </a>
 </div>
 
-<form method="post" action="<?= e(url('items/update/' . (int) $item['id'])) ?>" class="item-form">
-    <label for="code">Kode Barang *</label>
-    <input id="code" name="code" maxlength="50" required value="<?= e($item['code']) ?>">
+<section class="panel">
+    <form action="<?= e(url('items/update/' . $itemId)) ?>" method="POST">
+        <?php if (is_string($csrfToken) && $csrfToken !== ''): ?>
+            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+        <?php endif; ?>
 
-    <label for="name">Nama Barang *</label>
-    <input id="name" name="name" maxlength="150" required value="<?= e($item['name']) ?>">
+        <label for="code">Kode Barang *</label>
+        <input type="text" id="code" name="code" maxlength="50" value="<?= e($item['code'] ?? '') ?>" required>
 
-    <label for="category_id">Kategori</label>
-    <select id="category_id" name="category_id">
-        <option value="">Tanpa kategori</option>
-        <?php foreach ($categories as $category): ?>
-            <option value="<?= (int) $category['id'] ?>"
-                <?= (string) ($item['category_id'] ?? '') === (string) $category['id'] ? 'selected' : '' ?>>
-                <?= e($category['name']) ?>
-            </option>
-        <?php endforeach; ?>
-    </select>
+        <label for="name">Nama Barang *</label>
+        <input type="text" id="name" name="name" maxlength="150" value="<?= e($item['name'] ?? '') ?>" required>
 
-    <label for="description">Deskripsi</label>
-    <textarea id="description" name="description" rows="3"><?= e($item['description'] ?? '') ?></textarea>
+        <label for="category_id">Kategori</label>
+        <select id="category_id" name="category_id">
+            <option value="">Tanpa kategori</option>
 
-    <div class="form-grid">
-        <div>
-            <label for="stock">Stok *</label>
-            <input id="stock" type="number" name="stock" min="0" required value="<?= (int) $item['stock'] ?>">
+            <?php foreach ($categories as $category): ?>
+                <?php
+                $categoryId = (int) ($category['id'] ?? 0);
+                $selectedCategoryId = (int) ($item['category_id'] ?? 0);
+                ?>
+
+                <option value="<?= $categoryId ?>" <?= $categoryId === $selectedCategoryId ? 'selected' : '' ?>>
+                    <?= e($category['name'] ?? '') ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+
+        <label for="description">Deskripsi</label>
+        <textarea id="description" name="description" rows="4"><?= e($item['description'] ?? '') ?></textarea>
+
+        <div class="grid">
+            <div>
+                <label for="stock">Stok *</label>
+                <input type="number" id="stock" name="stock" min="0" step="1" value="<?= (int) ($item['stock'] ?? 0) ?>"
+                    required>
+            </div>
+
+            <div>
+                <label for="minimum_stock">Stok Minimum *</label>
+                <input type="number" id="minimum_stock" name="minimum_stock" min="0" step="1"
+                    value="<?= (int) ($item['minimum_stock'] ?? 0) ?>" required>
+            </div>
         </div>
-        <div>
-            <label for="minimum_stock">Stok minimum *</label>
-            <input id="minimum_stock" type="number" name="minimum_stock" min="0" required value="<?= (int) $item['minimum_stock'] ?>">
-        </div>
-        <div>
-            <label for="unit">Satuan *</label>
-            <input id="unit" name="unit" maxlength="30" required value="<?= e($item['unit']) ?>">
-        </div>
-        <div>
-            <label for="price">Harga satuan (Rp) *</label>
-            <input id="price" type="number" name="price" min="0" step="0.01" required value="<?= e($item['price']) ?>">
-        </div>
-    </div>
 
-    <div class="form-actions">
-        <button type="submit">Simpan Perubahan</button>
-        <a href="<?= e(url('items')) ?>">Batal</a>
-    </div>
-</form>
+        <div class="grid">
+            <div>
+                <label for="unit">Satuan *</label>
+                <input type="text" id="unit" name="unit" maxlength="30" value="<?= e($item['unit'] ?? '') ?>" required>
+            </div>
+
+            <div>
+                <label for="price">Harga Satuan (Rp) *</label>
+                <input type="number" id="price" name="price" min="0" step="0.01"
+                    value="<?= e((string) ($item['price'] ?? '0')) ?>" required>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">Simpan Perubahan</button>
+            <a class="button" href="<?= e(url('items')) ?>">Batal</a>
+        </div>
+    </form>
+</section>
 
 <?php require ROOT_PATH . '/app/views/layouts/footer.php'; ?>
