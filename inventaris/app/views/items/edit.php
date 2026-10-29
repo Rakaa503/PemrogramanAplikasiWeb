@@ -1,27 +1,32 @@
 <?php
+
 declare(strict_types=1);
 
 if (
-    !isset($item) ||
-    !is_array($item) ||
-    !isset($item['id']) ||
-    (int) $item['id'] < 1
+    !isset($item)
+    || !is_array($item)
+    || !isset($item['id'])
+    || (int) $item['id'] < 1
 ) {
     http_response_code(404);
+
     require ROOT_PATH . '/app/views/layouts/header.php';
-    echo '<section class="panel"><h1>Barang tidak ditemukan</h1>';
+
+    echo '<section class="panel">';
+    echo '<h1>Barang tidak ditemukan</h1>';
     echo '<p>Data barang tidak tersedia atau ID tidak valid.</p>';
-    echo '<a class="button" href="' . e(url('items')) . '">Kembali ke daftar barang</a>';
+    echo '<a class="button" href="' . e(url('items')) . '">';
+    echo 'Kembali ke daftar barang</a>';
     echo '</section>';
+
     require ROOT_PATH . '/app/views/layouts/footer.php';
     return;
 }
 
 $categories = is_array($categories ?? null) ? $categories : [];
+
 $itemId = (int) $item['id'];
 $csrfToken = $_SESSION['csrf_token'] ?? null;
-
-$pageTitle = 'Edit Barang';
 
 require ROOT_PATH . '/app/views/layouts/header.php';
 ?>
@@ -39,15 +44,18 @@ require ROOT_PATH . '/app/views/layouts/header.php';
 
 <section class="panel">
     <form action="<?= e(url('items/update/' . $itemId)) ?>" method="POST">
+
         <?php if (is_string($csrfToken) && $csrfToken !== ''): ?>
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
         <?php endif; ?>
 
         <label for="code">Kode Barang *</label>
-        <input type="text" id="code" name="code" maxlength="50" value="<?= e($item['code'] ?? '') ?>" required>
+        <input type="text" id="code" name="code" maxlength="50" value="<?= e((string) ($item['code'] ?? '')) ?>"
+            required>
 
         <label for="name">Nama Barang *</label>
-        <input type="text" id="name" name="name" maxlength="150" value="<?= e($item['name'] ?? '') ?>" required>
+        <input type="text" id="name" name="name" maxlength="150" value="<?= e((string) ($item['name'] ?? '')) ?>"
+            required>
 
         <label for="category_id">Kategori</label>
         <select id="category_id" name="category_id">
@@ -60,13 +68,14 @@ require ROOT_PATH . '/app/views/layouts/header.php';
                 ?>
 
                 <option value="<?= $categoryId ?>" <?= $categoryId === $selectedCategoryId ? 'selected' : '' ?>>
-                    <?= e($category['name'] ?? '') ?>
+                    <?= e((string) ($category['name'] ?? '')) ?>
                 </option>
             <?php endforeach; ?>
         </select>
 
         <label for="description">Deskripsi</label>
-        <textarea id="description" name="description" rows="4"><?= e($item['description'] ?? '') ?></textarea>
+        <textarea id="description" name="description"
+            rows="4"><?= e((string) ($item['description'] ?? '')) ?></textarea>
 
         <div class="grid">
             <div>
@@ -85,7 +94,8 @@ require ROOT_PATH . '/app/views/layouts/header.php';
         <div class="grid">
             <div>
                 <label for="unit">Satuan *</label>
-                <input type="text" id="unit" name="unit" maxlength="30" value="<?= e($item['unit'] ?? '') ?>" required>
+                <input type="text" id="unit" name="unit" maxlength="30" value="<?= e((string) ($item['unit'] ?? '')) ?>"
+                    required>
             </div>
 
             <div>
@@ -97,7 +107,9 @@ require ROOT_PATH . '/app/views/layouts/header.php';
 
         <div class="form-actions">
             <button type="submit">Simpan Perubahan</button>
-            <a class="button" href="<?= e(url('items')) ?>">Batal</a>
+            <a class="button" href="<?= e(url('items')) ?>">
+                Batal
+            </a>
         </div>
     </form>
 </section>
