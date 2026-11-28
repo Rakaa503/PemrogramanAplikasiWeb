@@ -1,0 +1,4 @@
+﻿-- Inventory REST API baseline.
+-- Existing database: inventaris
+-- Existing MVC database schema is reused.
+-- No existing tables are recreated in this baseline.

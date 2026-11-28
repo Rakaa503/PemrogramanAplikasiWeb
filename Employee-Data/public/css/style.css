@@ -1,0 +1,70 @@
+﻿
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    color: #222;
+}
+
+h2 {
+    margin-bottom: 10px;
+}
+
+p {
+    color: #555;
+}
+
+a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #eee;
+}
+
+button, input[type="submit"] {
+    padding: 7px 12px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    background: #eee;
+    cursor: pointer;
+}
+
+input, select {
+    width: 100%;
+    padding: 9px;
+    margin: 6px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+}
+
+form {
+    margin-top: 15px;
+}
+
+.error {
+    color: red;
+}
